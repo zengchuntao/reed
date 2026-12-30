@@ -1,0 +1,3123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reed · Product &amp; Interaction Systems Case Study</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var s = parseInt(params.get('slide'), 10);
+      if (s >= 1 && s <= 10) {
+        document.documentElement.classList.add('single-mode');
+        document.documentElement.setAttribute('data-single-slide', String(s));
+      }
+    })();
+  </script>
+  <style>
+    @font-face {
+      font-family: 'Inter';
+      src: url('./assets/inter-var.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', sans-serif;
+      --font-mono: 'SF Mono', ui-monospace, 'Menlo', 'Monaco', monospace;
+
+      --white: #FFFFFF;
+      --paper: #FAF9F6;
+      --stone: #F7F6F3;
+      --stone-gallery: #F2F0EB;
+      --stone-deep: #ECEAE3;
+      --charcoal: #111111;
+
+      --ink-1: #111111;
+      --ink-2: #46443F;
+      --ink-3: #6E6A63;
+      --ink-4: #9A958C;
+
+      --rule: rgba(17, 17, 17, 0.10);
+      --rule-strong: rgba(17, 17, 17, 0.18);
+      --vermilion: #E54832;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-sans);
+      color: var(--ink-1);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      background: #18181A;
+      overflow: hidden;
+    }
+
+    /* ==================== STAGE & VIEWPORT MODES ==================== */
+
+    .deck-viewport {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #18181A;
+      overflow: hidden;
+    }
+
+    .deck-stage {
+      position: relative;
+      width: 1600px;
+      height: 900px;
+      transform-origin: center center;
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.50);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1600px;
+      height: 900px;
+      overflow: hidden;
+      display: none;
+      background: var(--white);
+      color: var(--ink-1);
+    }
+
+    .slide.is-active {
+      display: block;
+    }
+
+    /* Subtle bottom chrome for interactive presentation mode ONLY */
+    .deck-chrome {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .deck-nav {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(24, 24, 26, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.72;
+      transition: opacity 0.2s ease;
+    }
+
+    .deck-nav:hover {
+      opacity: 1;
+    }
+
+    .deck-nav button {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.80);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+      line-height: 1;
+    }
+
+    .deck-nav button:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    .deck-progress {
+      width: 96px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .deck-progress-fill {
+      height: 100%;
+      width: 10%;
+      background: #FFFFFF;
+      transition: width 0.22s ease;
+    }
+
+    /* Single-page exact 1600x900 render mode (?slide=1..10) */
+    html.single-mode,
+    html.single-mode body {
+      width: 1600px !important;
+      height: 900px !important;
+      overflow: hidden !important;
+      background: #FFFFFF !important;
+    }
+
+    html.single-mode .deck-viewport {
+      position: static;
+      display: block;
+      width: 1600px;
+      height: 900px;
+      background: transparent;
+    }
+
+    html.single-mode .deck-stage {
+      position: relative;
+      width: 1600px;
+      height: 900px;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    html.single-mode .deck-chrome {
+      display: none !important;
+    }
+
+    html.single-mode[data-single-slide="1"] #slide-1,
+    html.single-mode[data-single-slide="2"] #slide-2,
+    html.single-mode[data-single-slide="3"] #slide-3,
+    html.single-mode[data-single-slide="4"] #slide-4,
+    html.single-mode[data-single-slide="5"] #slide-5,
+    html.single-mode[data-single-slide="6"] #slide-6,
+    html.single-mode[data-single-slide="7"] #slide-7,
+    html.single-mode[data-single-slide="8"] #slide-8,
+    html.single-mode[data-single-slide="9"] #slide-9,
+    html.single-mode[data-single-slide="10"] #slide-10 {
+      display: block !important;
+    }
+
+    /* Print mode: exact 1600x900 vector PDF export */
+    @media print {
+      @page {
+        size: 1600px 900px;
+        margin: 0;
+      }
+
+      html, body {
+        width: 1600px !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .deck-chrome {
+        display: none !important;
+      }
+
+      .deck-viewport {
+        position: static !important;
+        display: block !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+
+      .deck-stage {
+        position: static !important;
+        width: 1600px !important;
+        height: auto !important;
+        transform: none !important;
+        box-shadow: none !important;
+      }
+
+      .slide {
+        position: relative !important;
+        display: block !important;
+        width: 1600px !important;
+        height: 900px !important;
+        page-break-after: always;
+        break-after: page;
+        overflow: hidden !important;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+
+    /* ==================== SHARED EDITORIAL PRIMITIVES ==================== */
+
+    .eyebrow {
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eyebrow .sep-slash {
+      color: var(--ink-4);
+      margin: 0 7px;
+      font-weight: 400;
+    }
+
+    .folio {
+      position: absolute;
+      left: 64px;
+      right: 64px;
+      bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      letter-spacing: 0.02em;
+      color: var(--ink-4);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .folio-tight {
+      left: 56px;
+      right: 56px;
+    }
+
+    .kbd {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      font-weight: 500;
+      color: var(--ink-1);
+      background: #F1EFEA;
+      border: 1px solid rgba(17, 17, 17, 0.12);
+      border-radius: 4px;
+      padding: 1px 6px;
+      line-height: 1.32;
+      vertical-align: baseline;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 0.91em;
+      letter-spacing: -0.01em;
+    }
+
+    .strike {
+      color: #8A847B;
+      text-decoration: line-through;
+      text-decoration-color: rgba(110, 105, 98, 0.78);
+      text-decoration-thickness: 1.25px;
+    }
+
+    .dot-live {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--vermilion);
+      vertical-align: middle;
+      margin-right: 7px;
+      transform: translateY(-1px);
+    }
+
+    .shot-frame {
+      display: block;
+      border-radius: 9px;
+      border: 1px solid rgba(17, 17, 17, 0.09);
+      box-shadow: 0 18px 46px rgba(17, 17, 17, 0.075), 0 2px 6px rgba(17, 17, 17, 0.04);
+      background: #FFFFFF;
+    }
+
+    .shot-frame-quiet {
+      display: block;
+      border-radius: 8px;
+      border: 1px solid rgba(17, 17, 17, 0.09);
+      box-shadow: 0 10px 28px rgba(17, 17, 17, 0.055), 0 1px 3px rgba(17, 17, 17, 0.035);
+      background: #FFFFFF;
+    }
+
+    .phone-bezel {
+      display: inline-block;
+      padding: 6px;
+      border-radius: 30px;
+      background: #1B1B1D;
+      box-shadow: 0 22px 48px rgba(17, 17, 17, 0.14), 0 3px 10px rgba(17, 17, 17, 0.08);
+    }
+
+    .phone-bezel img {
+      display: block;
+      border-radius: 24px;
+      background: #FFFFFF;
+    }
+
+    .fig-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 4px;
+    }
+
+    .fig-caption {
+      font-size: 12.5px;
+      line-height: 1.46;
+      color: var(--ink-2);
+    }
+
+    .fig-caption strong {
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    /* ==================== SLIDE 1: COVER ==================== */
+
+    #slide-1 {
+      background: var(--paper);
+    }
+
+    .s1-grid {
+      display: grid;
+      grid-template-columns: 824px 776px;
+      width: 1600px;
+      height: 900px;
+    }
+
+    .s1-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 54px 70px 48px 72px;
+      background: var(--paper);
+    }
+
+    .s1-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .s1-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink-1);
+    }
+
+    .s1-brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: block;
+    }
+
+    .s1-center {
+      margin-top: -10px;
+    }
+
+    .s1-title {
+      font-size: 104px;
+      font-weight: 600;
+      letter-spacing: -0.052em;
+      line-height: 0.92;
+      color: var(--ink-1);
+    }
+
+    .s1-tagline {
+      margin-top: 26px;
+      font-size: 30px;
+      font-weight: 400;
+      letter-spacing: -0.024em;
+      line-height: 1.32;
+      color: #363430;
+    }
+
+    .s1-lead {
+      margin-top: 22px;
+      max-width: 520px;
+      font-size: 15.5px;
+      font-weight: 400;
+      line-height: 1.62;
+      color: var(--ink-3);
+    }
+
+    .s1-meta {
+      border-top: 1px solid var(--rule-strong);
+      padding-top: 20px;
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 18px 28px;
+    }
+
+    .s1-meta-k {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--ink-4);
+      margin-bottom: 5px;
+    }
+
+    .s1-meta-v {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-1);
+      line-height: 1.42;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Right panel: Real Shipped Software Composition on Warm Stone Gallery Mat */
+    .s1-right {
+      position: relative;
+      width: 776px;
+      height: 900px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #F3F1EC 0%, #ECE9E2 100%);
+      border-left: 1px solid rgba(17, 17, 17, 0.08);
+    }
+
+    .s1-mac-hero {
+      position: absolute;
+      left: 44px;
+      top: 60px;
+      width: 660px;
+      height: 454px;
+      border-radius: 10px;
+      border: 1px solid rgba(17, 17, 17, 0.11);
+      box-shadow: 0 26px 60px rgba(17, 17, 17, 0.10), 0 3px 10px rgba(17, 17, 17, 0.05);
+      background: #FFFFFF;
+      display: block;
+      z-index: 1;
+    }
+
+    .s1-pill-card {
+      position: absolute;
+      left: 44px;
+      top: 544px;
+      width: 344px;
+      height: 244px;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid rgba(17, 17, 17, 0.10);
+      background: #F6F5F2;
+      box-shadow: 0 18px 42px rgba(17, 17, 17, 0.09), 0 2px 6px rgba(17, 17, 17, 0.04);
+      z-index: 2;
+    }
+
+    .s1-pill-card img {
+      position: absolute;
+      width: 730px;
+      height: 365px;
+      left: -193px;
+      top: -58px;
+      display: block;
+    }
+
+    .s1-pill-label {
+      position: absolute;
+      left: 44px;
+      top: 800px;
+      font-size: 11px;
+      color: var(--ink-3);
+      letter-spacing: 0.02em;
+    }
+
+    .s1-phone-wrap {
+      position: absolute;
+      right: 38px;
+      bottom: 58px;
+      z-index: 3;
+    }
+
+    .s1-phone-wrap .phone-bezel {
+      padding: 5px;
+      border-radius: 26px;
+      background: #1B1B1D;
+      box-shadow: 0 28px 60px rgba(17, 17, 17, 0.20), 0 4px 14px rgba(17, 17, 17, 0.10);
+    }
+
+    .s1-phone-wrap .phone-bezel img {
+      width: 176px;
+      height: 381px;
+      border-radius: 21px;
+    }
+
+    .s1-photo-note {
+      position: absolute;
+      right: 38px;
+      bottom: 22px;
+      font-size: 11.5px;
+      letter-spacing: 0.03em;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==================== SLIDE 2: PROBLEM & PRODUCT TRADE-OFFS ==================== */
+
+    #slide-2 {
+      background: var(--white);
+      padding: 44px 64px 56px 64px;
+    }
+
+    .s2-head {
+      max-width: 1180px;
+      margin-top: 12px;
+    }
+
+    .s2-h1 {
+      font-size: 44px;
+      font-weight: 500;
+      letter-spacing: -0.036em;
+      line-height: 1.09;
+      color: var(--ink-1);
+    }
+
+    .s2-lead {
+      margin-top: 14px;
+      max-width: 880px;
+      font-size: 15.5px;
+      font-weight: 400;
+      line-height: 1.54;
+      color: var(--ink-2);
+    }
+
+    .s2-rule {
+      margin: 24px 0 22px 0;
+      border: none;
+      border-top: 1px solid var(--rule-strong);
+    }
+
+    .s2-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 48px;
+    }
+
+    .s2-num {
+      font-size: 11.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-4);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .s2-col-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--ink-1);
+      margin-bottom: 8px;
+    }
+
+    .s2-col-body {
+      font-size: 13.5px;
+      line-height: 1.52;
+      color: var(--ink-2);
+      margin-bottom: 12px;
+    }
+
+    .s2-stance {
+      border-top: 1px solid var(--rule);
+      padding-top: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-1);
+    }
+
+    .s2-stance-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 4px;
+    }
+
+    /* Product UX Trade-off Matrix */
+    .s2-matrix {
+      margin-top: 28px;
+    }
+
+    .s2-matrix-kicker {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .s2-matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1px solid var(--rule-strong);
+    }
+
+    .s2-matrix-table th {
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      padding: 10px 16px 9px 0;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+
+    .s2-matrix-table td {
+      font-size: 13px;
+      line-height: 1.42;
+      color: var(--ink-2);
+      padding: 12px 16px 12px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: middle;
+    }
+
+    .s2-matrix-table th:last-child,
+    .s2-matrix-table td:last-child {
+      padding-right: 0;
+    }
+
+    .s2-matrix-table .col-tool {
+      width: 176px;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    .s2-matrix-table .col-trigger { width: 292px; }
+    .s2-matrix-table .col-privacy { width: 326px; }
+    .s2-matrix-table .col-authorship { width: 344px; }
+    .s2-matrix-table .col-silent { width: 334px; }
+
+    .s2-matrix-table tr.is-reed td {
+      color: var(--ink-1);
+      font-weight: 500;
+      background: var(--paper);
+      border-bottom: 1px solid var(--rule-strong);
+    }
+
+    .s2-matrix-table tr.is-reed td:first-child {
+      padding-left: 10px;
+      font-weight: 600;
+    }
+
+    .s2-matrix-table tr.is-reed td:last-child {
+      padding-right: 10px;
+    }
+
+    /* ==================== SLIDE 3: ON-DEVICE ARCHITECTURE ==================== */
+
+    #slide-3 {
+      background: var(--white);
+      padding: 46px 64px 56px 64px;
+    }
+
+    .s3-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .s3-h1 {
+      margin-top: 12px;
+      font-size: 44px;
+      font-weight: 500;
+      letter-spacing: -0.036em;
+      line-height: 1.08;
+      color: var(--ink-1);
+    }
+
+    .s3-sub {
+      margin-top: 12px;
+      max-width: 820px;
+      font-size: 16px;
+      line-height: 1.54;
+      color: var(--ink-2);
+    }
+
+    .s3-hw-tag {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      text-align: right;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .s3-main {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: 916px 500px;
+      gap: 56px;
+      align-items: start;
+    }
+
+    .s3-diagram-wrap {
+      padding: 22px 0 20px 0;
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .s3-diagram-kicker {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 11px;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .s3-notes {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+
+    .s3-note-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink-1);
+      margin-bottom: 8px;
+    }
+
+    .s3-note-body {
+      font-size: 14px;
+      line-height: 1.60;
+      color: var(--ink-2);
+    }
+
+    .s3-desktop-crop {
+      position: relative;
+      width: 500px;
+      height: 216px;
+      overflow: hidden;
+      border-radius: 9px;
+      border: 1px solid rgba(17, 17, 17, 0.11);
+      box-shadow: 0 18px 42px rgba(17, 17, 17, 0.085), 0 2px 6px rgba(17, 17, 17, 0.04);
+      background: #E9E6DF;
+    }
+
+    .s3-desktop-crop img {
+      position: absolute;
+      width: 688px;
+      height: 430px;
+      left: -94px;
+      top: -192px;
+      display: block;
+    }
+
+    .s3-shot-cap {
+      margin-top: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-3);
+    }
+
+    .s3-shot-cap strong {
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    .s3-ledger {
+      margin-top: 18px;
+      border-top: 1px solid var(--rule-strong);
+    }
+
+    .s3-ledger-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 16px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: baseline;
+    }
+
+    .s3-ledger-k {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .s3-ledger-v {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
+
+    .s3-ledger-v strong {
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    /* ==================== SLIDE 4: DESIGN SYSTEM & VISUAL LANGUAGE ==================== */
+
+    #slide-4 {
+      background: var(--stone);
+      padding: 46px 64px 56px 64px;
+    }
+
+    .s4-h1 {
+      margin-top: 12px;
+      font-size: 42px;
+      font-weight: 500;
+      letter-spacing: -0.034em;
+      line-height: 1.1;
+      color: var(--ink-1);
+    }
+
+    .s4-grid {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 492px 928px;
+      gap: 52px;
+      align-items: start;
+    }
+
+    .s4-block {
+      padding-bottom: 22px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .s4-block:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .s4-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 14px;
+    }
+
+    .s4-swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .swatch-chip {
+      height: 52px;
+      border-radius: 6px;
+      border: 1px solid rgba(17, 17, 17, 0.10);
+      margin-bottom: 8px;
+    }
+
+    .swatch-hex {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-1);
+    }
+
+    .swatch-role {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+
+    .s4-mark-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .s4-mark-row img {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .s4-mark-text {
+      font-size: 13.5px;
+      line-height: 1.52;
+      color: var(--ink-2);
+    }
+
+    .s4-mark-text strong {
+      display: block;
+      color: var(--ink-1);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .s4-primitives {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .s4-seg-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .s4-seg {
+      display: inline-flex;
+      background: #E9E7E0;
+      padding: 3px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .s4-seg span {
+      padding: 5px 13px;
+      border-radius: 6px;
+      color: var(--ink-3);
+    }
+
+    .s4-seg span.active {
+      background: #FFFFFF;
+      color: var(--ink-1);
+      box-shadow: 0 1px 3px rgba(17, 17, 17, 0.08);
+    }
+
+    .s4-seg-note {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      line-height: 1.4;
+    }
+
+    .s4-strike-specimen {
+      padding: 13px 16px;
+      background: #FFFFFF;
+      border: 1px solid rgba(17, 17, 17, 0.09);
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+
+    .s4-strike-k {
+      font-size: 11px;
+      color: var(--ink-3);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+    }
+
+    .s4-type-row {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+    }
+
+    .s4-type-aa {
+      font-size: 42px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--ink-1);
+    }
+
+    .s4-type-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+
+    .s4-showcase {
+      position: relative;
+      height: 660px;
+    }
+
+    .s4-web-hero {
+      width: 608px;
+      height: 380px;
+    }
+
+    .s4-web-features {
+      position: absolute;
+      right: 0;
+      top: 250px;
+      width: 608px;
+      height: 380px;
+      z-index: 2;
+      box-shadow: 0 28px 68px rgba(17, 17, 17, 0.14), 0 0 0 1px rgba(17, 17, 17, 0.09);
+    }
+
+    .s4-web-caption-top {
+      position: absolute;
+      left: 632px;
+      top: 12px;
+      width: 286px;
+    }
+
+    .s4-web-caption-bot {
+      position: absolute;
+      left: 0;
+      bottom: 26px;
+      width: 296px;
+      border-top: 1px solid var(--rule-strong);
+      padding-top: 14px;
+    }
+
+    /* ==================== SLIDE 5: INTERACTION ANATOMY ==================== */
+
+    #slide-5 {
+      background: var(--white);
+      padding: 40px 60px 54px 60px;
+    }
+
+    .s5-h1 {
+      margin-top: 9px;
+      font-size: 38px;
+      font-weight: 500;
+      letter-spacing: -0.034em;
+      line-height: 1.08;
+      color: var(--ink-1);
+    }
+
+    .s5-sub {
+      margin-top: 8px;
+      max-width: 1180px;
+      font-size: 15px;
+      line-height: 1.46;
+      color: var(--ink-2);
+    }
+
+    .s5-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 560px 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .s5-visual-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .s5-specimen-cap {
+      margin-top: 5px;
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: var(--ink-3);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .s5-specimen-cap strong {
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    .s5-pill-box {
+      position: relative;
+      width: 560px;
+      height: 210px;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid rgba(17, 17, 17, 0.09);
+      background: #F6F5F2;
+    }
+
+    .s5-pill-box img {
+      position: absolute;
+      width: 585px;
+      height: 292px;
+      left: -12px;
+      top: -35px;
+      display: block;
+    }
+
+    /* High-contrast tight crop on the crisp white card of web_features.png */
+    .s5-crop-box {
+      position: relative;
+      width: 560px;
+      height: 204px;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid #D6D3CD;
+      background: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(17, 17, 17, 0.045);
+    }
+
+    .s5-crop-box img {
+      position: absolute;
+      width: 840px;
+      height: 525px;
+      left: -140px;
+      top: -194px;
+      display: block;
+      filter: contrast(1.07) brightness(1.01);
+    }
+
+    .s5-shorthand-box {
+      position: relative;
+      width: 560px;
+      height: 148px;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid rgba(17, 17, 17, 0.09);
+      background: #F6F5F2;
+    }
+
+    .s5-shorthand-box img {
+      position: absolute;
+      width: 560px;
+      height: 218px;
+      left: 0;
+      top: -26px;
+      display: block;
+    }
+
+    /* Right: 4-Control Design Rationale Ledger */
+    .s5-ledger-head {
+      display: grid;
+      grid-template-columns: 274px 1fr;
+      gap: 28px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule-strong);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .s5-anatomy-row {
+      display: grid;
+      grid-template-columns: 274px 1fr;
+      gap: 28px;
+      padding: 23px 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: start;
+    }
+
+    .s5-ctrl-num {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-4);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 5px;
+    }
+
+    .s5-ctrl-name {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.016em;
+      color: var(--ink-1);
+      line-height: 1.35;
+    }
+
+    .s5-ctrl-vs {
+      margin-top: 6px;
+      font-size: 12px;
+      line-height: 1.42;
+      color: var(--ink-3);
+    }
+
+    .s5-ctrl-vs .vs-tag {
+      color: var(--vermilion);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .s5-ctrl-logic {
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--ink-2);
+    }
+
+    .s5-footnote {
+      margin-top: 15px;
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--ink-3);
+    }
+
+    .s5-footnote strong {
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    /* ==================== SLIDE 6: NATIVE MACOS CLIENT (2x2 BALANCED GALLERY) ==================== */
+
+    #slide-6 {
+      background: var(--stone);
+      padding: 36px 56px 52px 56px;
+    }
+
+    .s6-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .s6-h1 {
+      margin-top: 8px;
+      font-size: 36px;
+      font-weight: 500;
+      letter-spacing: -0.032em;
+      line-height: 1.08;
+    }
+
+    .s6-spec {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .s6-spec-main {
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    .s6-spec-main strong {
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    .s6-spec-sub {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .s6-grid-wrap {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .s6-row-top {
+      display: grid;
+      grid-template-columns: 803px 657px;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .s6-row-bot {
+      display: grid;
+      grid-template-columns: 730px 730px;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .s6-crop {
+      position: relative;
+      overflow: hidden;
+      border-radius: 9px;
+      border: 1px solid rgba(17, 17, 17, 0.10);
+      box-shadow: 0 12px 30px rgba(17, 17, 17, 0.065), 0 1px 3px rgba(17, 17, 17, 0.04);
+      background: #FFFFFF;
+    }
+
+    .s6-crop img {
+      position: absolute;
+      display: block;
+    }
+
+    /* Fig 01: Home (803x292) full sidebar + Try Reed interactive strikethrough sandbox */
+    .s6-crop-home {
+      width: 803px;
+      height: 292px;
+    }
+
+    .s6-crop-home img {
+      width: 816px;
+      height: 561px;
+      left: -6px;
+      top: 0;
+    }
+
+    /* Fig 02: History (657x292) main pane with expanded strikethrough + Add word to Dictionary */
+    .s6-crop-history {
+      width: 657px;
+      height: 292px;
+    }
+
+    .s6-crop-history img {
+      width: 846px;
+      height: 582px;
+      left: -184px;
+      top: -5px;
+    }
+
+    /* Fig 03: Dictionary (730x302) centered main pane on clean white, all 8 vocabulary entries sharp */
+    .s6-crop-dict {
+      width: 730px;
+      height: 302px;
+    }
+
+    .s6-dict-pane {
+      position: relative;
+      width: 452px;
+      height: 298px;
+      margin: 2px auto;
+      overflow: hidden;
+    }
+
+    .s6-dict-pane img {
+      position: absolute;
+      width: 574px;
+      height: 395px;
+      left: -124px;
+      top: -4px;
+      display: block;
+    }
+
+    /* Fig 04: Settings (730x302) Per-App Style + On-device only + Diagnostics at 2.7x readability */
+    .s6-crop-settings {
+      width: 730px;
+      height: 302px;
+    }
+
+    .s6-crop-settings img {
+      width: 932px;
+      height: 641px;
+      left: -201px;
+      top: -307px;
+    }
+
+    .s6-cap {
+      margin-top: 8px;
+      font-size: 12.2px;
+      line-height: 1.44;
+      color: var(--ink-2);
+    }
+
+    .s6-cap .cap-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-1);
+      margin-right: 8px;
+    }
+
+    /* ==================== SLIDE 7: MOBILE COMPANION PWA ==================== */
+
+    #slide-7 {
+      background: var(--white);
+      padding: 44px 58px 54px 58px;
+    }
+
+    .s7-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .s7-h1 {
+      margin-top: 9px;
+      font-size: 38px;
+      font-weight: 500;
+      letter-spacing: -0.032em;
+      line-height: 1.08;
+    }
+
+    .s7-spec {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      text-align: right;
+      line-height: 1.5;
+    }
+
+    .s7-grid {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: 492px 948px;
+      gap: 44px;
+      align-items: start;
+    }
+
+    .s7-mac-phone {
+      width: 492px;
+      height: 338px;
+    }
+
+    .s7-notes {
+      margin-top: 18px;
+      border-top: 1px solid var(--rule-strong);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .s7-note-item {
+      font-size: 13px;
+      line-height: 1.52;
+      color: var(--ink-2);
+    }
+
+    .s7-note-item strong {
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    .s7-phones {
+      display: grid;
+      grid-template-columns: repeat(4, 220px);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .s7-phone-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .s7-phone-col .phone-bezel {
+      width: 220px;
+    }
+
+    .s7-phone-col .phone-bezel img {
+      width: 208px;
+      height: 450px;
+    }
+
+    .s7-phone-cap {
+      margin-top: 14px;
+      padding-top: 11px;
+      border-top: 1px solid var(--rule);
+      width: 100%;
+    }
+
+    /* ==================== SLIDE 8: DESIGN ITERATION (v0.1 -> v1.0) ==================== */
+
+    #slide-8 {
+      background: var(--stone);
+      padding: 44px 58px 56px 58px;
+    }
+
+    .s8-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .s8-h1 {
+      margin-top: 10px;
+      font-size: 38px;
+      font-weight: 500;
+      letter-spacing: -0.032em;
+      line-height: 1.08;
+    }
+
+    .s8-verdict {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      text-align: right;
+      line-height: 1.5;
+    }
+
+    .s8-verdict strong {
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    .s8-grid {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: 774px 666px;
+      gap: 44px;
+      align-items: start;
+    }
+
+    .s8-zone-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink-1);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule-strong);
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .s8-zone-title span.muted {
+      font-weight: 400;
+      color: var(--ink-3);
+    }
+
+    .s8-mac-pair {
+      display: grid;
+      grid-template-columns: 377px 377px;
+      gap: 20px;
+    }
+
+    .s8-state-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 8px;
+    }
+
+    .s8-state-tag.final {
+      color: var(--ink-1);
+    }
+
+    .s8-mac-shot {
+      width: 377px;
+      height: 259px;
+    }
+
+    .s8-mac-shot.before {
+      opacity: 0.90;
+      box-shadow: 0 6px 18px rgba(17, 17, 17, 0.04);
+    }
+
+    .s8-cuts {
+      margin-top: 24px;
+      border-top: 1px solid var(--rule);
+      padding-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .s8-cut-item {
+      font-size: 13px;
+      line-height: 1.54;
+      color: var(--ink-2);
+    }
+
+    .s8-cut-item strong {
+      display: block;
+      color: var(--ink-1);
+      font-weight: 600;
+      margin-bottom: 5px;
+      font-size: 13.5px;
+    }
+
+    .s8-mobile-stage {
+      display: grid;
+      grid-template-columns: 198px 198px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .s8-mobile-stage .phone-bezel {
+      width: 198px;
+      padding: 5px;
+      border-radius: 28px;
+    }
+
+    .s8-mobile-stage .phone-bezel.before {
+      background: #4A4945;
+      box-shadow: 0 10px 24px rgba(17, 17, 17, 0.07);
+    }
+
+    .s8-mobile-stage .phone-bezel img {
+      width: 188px;
+      height: 407px;
+      border-radius: 23px;
+    }
+
+    .s8-mobile-notes {
+      padding-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .s8-mob-note {
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+      font-size: 13px;
+      line-height: 1.54;
+      color: var(--ink-2);
+    }
+
+    .s8-mob-note:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .s8-mob-note strong {
+      display: block;
+      color: var(--ink-1);
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 13.5px;
+    }
+
+    /* ==================== SLIDE 9: SYSTEM EVALUATION & BENCHMARKS ==================== */
+
+    #slide-9 {
+      background: var(--white);
+      padding: 36px 64px 52px 64px;
+    }
+
+    .s9-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .s9-h1 {
+      margin-top: 8px;
+      font-size: 36px;
+      font-weight: 500;
+      letter-spacing: -0.034em;
+      line-height: 1.08;
+    }
+
+    .s9-meta {
+      font-size: 12px;
+      color: var(--ink-3);
+      text-align: right;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .s9-metrics {
+      margin-top: 18px;
+      padding: 16px 0 18px 0;
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule-strong);
+      display: grid;
+      grid-template-columns: 1.52fr 0.88fr 0.96fr 0.94fr;
+      gap: 0;
+    }
+
+    .s9-metric {
+      padding-right: 24px;
+    }
+
+    .s9-metric + .s9-metric {
+      border-left: 1px solid var(--rule);
+      padding-left: 26px;
+    }
+
+    .s9-m-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 7px;
+    }
+
+    .s9-m-val {
+      font-size: 40px;
+      font-weight: 600;
+      letter-spacing: -0.042em;
+      line-height: 1.0;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .s9-m-val .unit {
+      font-size: 19px;
+      font-weight: 400;
+      color: var(--ink-3);
+      letter-spacing: -0.01em;
+      margin-left: 4px;
+    }
+
+    .s9-m-sub {
+      margin-top: 7px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .s9-m-sub .muted {
+      color: var(--ink-3);
+    }
+
+    .s9-legend {
+      margin-top: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 10.5px;
+      color: var(--ink-3);
+    }
+
+    .s9-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .s9-swatch {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 1.5px;
+    }
+
+    .s9-bars {
+      margin-top: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .s9-bar-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 62px;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-3);
+    }
+
+    .s9-bar-track {
+      height: 6px;
+      background: #F2F0EB;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .s9-bar-fill-old {
+      height: 100%;
+      width: 100%;
+      background: #C9C5BC;
+    }
+
+    /* Exact proportional widths relative to 2483 ms */
+    .s9-bar-fill-zh {
+      height: 100%;
+      width: 24.8%;
+      display: flex;
+    }
+
+    .s9-bar-fill-zh .asr {
+      width: 70.8%;
+      background: var(--ink-1);
+    }
+
+    .s9-bar-fill-zh .llm {
+      width: 29.2%;
+      background: var(--vermilion);
+    }
+
+    .s9-bar-fill-en {
+      height: 100%;
+      width: 28.0%;
+      display: flex;
+    }
+
+    .s9-bar-fill-en .asr {
+      width: 64.4%;
+      background: var(--ink-1);
+    }
+
+    .s9-bar-fill-en .llm {
+      width: 35.6%;
+      background: var(--vermilion);
+    }
+
+    .s9-ledger-wrap {
+      margin-top: 18px;
+    }
+
+    .s9-ledger-head {
+      display: grid;
+      grid-template-columns: 204px 510px 518px 1fr;
+      gap: 24px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule-strong);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .s9-ledger-row {
+      display: grid;
+      grid-template-columns: 204px 510px 518px 1fr;
+      gap: 24px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: start;
+    }
+
+    .s9-case-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    .s9-case-ctx {
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    .s9-case-in {
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--ink-2);
+    }
+
+    .s9-case-out {
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.48;
+      color: var(--ink-1);
+    }
+
+    .s9-case-check {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .s9-case-check strong {
+      display: block;
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    /* ==================== SLIDE 10: REFLECTION & SHIPPED SCOPE ==================== */
+
+    #slide-10 {
+      background: var(--charcoal);
+      color: #F5F4F0;
+      padding: 60px 80px 54px 80px;
+    }
+
+    .s10-inner {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .s10-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: rgba(245, 244, 240, 0.44);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .s10-main {
+      display: grid;
+      grid-template-columns: 790px 546px;
+      gap: 104px;
+      align-items: end;
+    }
+
+    .s10-quote {
+      font-size: 46px;
+      font-weight: 450;
+      letter-spacing: -0.034em;
+      line-height: 1.18;
+      color: #F5F4F0;
+    }
+
+    .s10-quote .period {
+      color: var(--vermilion);
+    }
+
+    .s10-essay {
+      margin-top: 28px;
+      max-width: 680px;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.72;
+      color: rgba(245, 244, 240, 0.70);
+    }
+
+    .s10-index {
+      border-left: 1px solid rgba(245, 244, 240, 0.14);
+      padding-left: 44px;
+    }
+
+    .s10-index-title {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(245, 244, 240, 0.42);
+      margin-bottom: 18px;
+    }
+
+    .s10-row {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 14px;
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(245, 244, 240, 0.10);
+      align-items: baseline;
+    }
+
+    .s10-row:first-of-type {
+      border-top: 1px solid rgba(245, 244, 240, 0.10);
+    }
+
+    .s10-row-num {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: rgba(245, 244, 240, 0.36);
+    }
+
+    .s10-row-body {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: rgba(245, 244, 240, 0.66);
+    }
+
+    .s10-row-body strong {
+      color: #F5F4F0;
+      font-weight: 550;
+      margin-right: 6px;
+    }
+
+    .s10-bottom {
+      border-top: 1px solid rgba(245, 244, 240, 0.12);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .s10-signoff {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .s10-signoff img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .s10-signoff-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #F5F4F0;
+      letter-spacing: -0.015em;
+    }
+
+    .s10-signoff-role {
+      font-size: 13px;
+      color: rgba(245, 244, 240, 0.48);
+      margin-left: 10px;
+    }
+
+    .s10-foot-right {
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
+      color: rgba(245, 244, 240, 0.44);
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport">
+    <main class="deck-stage" id="deck-stage">
+
+      <!-- ==================== SLIDE 1: COVER ==================== -->
+      <section class="slide" id="slide-1" data-slide="1">
+        <div class="s1-grid">
+          <div class="s1-left">
+            <div class="s1-top">
+              <div class="s1-brand">
+                <img src="./assets/app-icon.png" alt="Reed app icon" />
+                <span>Reed</span>
+              </div>
+              <div class="eyebrow">Selected Case Study</div>
+            </div>
+
+            <div class="s1-center">
+              <h1 class="s1-title">Reed</h1>
+              <p class="s1-tagline">Speak naturally.<br />Keep your own voice and privacy.</p>
+              <p class="s1-lead">
+                An on-device voice dictation and shorthand system built for macOS and mobile. Both speech recognition and text cleanup run locally on Apple Silicon so audio stays on your machine.
+              </p>
+            </div>
+
+            <div class="s1-meta">
+              <div>
+                <div class="s1-meta-k">Role</div>
+                <div class="s1-meta-v">Solo Product Designer &amp; Systems Engineer</div>
+              </div>
+              <div>
+                <div class="s1-meta-k">Deliverables</div>
+                <div class="s1-meta-v">macOS App (Swift 6) · Mobile PWA · Interactive Web</div>
+              </div>
+              <div>
+                <div class="s1-meta-k">Timeline</div>
+                <div class="s1-meta-v">2026 · Independent Design &amp; Engineering Case Study</div>
+              </div>
+              <div>
+                <div class="s1-meta-k">Target Context</div>
+                <div class="s1-meta-v">Post-Keyboard Human-AI Interaction</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="s1-right">
+            <img class="s1-mac-hero" src="./assets/mac_home.png" alt="Reed macOS native application home screen" />
+
+            <div class="s1-pill-card">
+              <img src="./assets/mac_pill.png" alt="Reed macOS floating HUD pill states" />
+            </div>
+            <div class="s1-pill-label">Floating HUD · Live capture, local cleanup, ⌘⇧Z undo</div>
+
+            <div class="s1-phone-wrap">
+              <div class="phone-bezel">
+                <img src="./assets/mobile_home.png" alt="Reed mobile companion PWA capture screen" />
+              </div>
+            </div>
+
+            <div class="s1-photo-note">01 / 10</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 2: PROBLEM & PRODUCT TRADE-OFFS ==================== -->
+      <section class="slide" id="slide-2" data-slide="2">
+        <div class="eyebrow">01<span class="sep-slash">/</span>Problem &amp; Product Trade-offs</div>
+
+        <div class="s2-head">
+          <h2 class="s2-h1">Replacing the keyboard should not cost<br />your own voice or your privacy.</h2>
+          <p class="s2-lead">
+            Cloud dictation apps showed that speaking can outpace typing. In everyday work, they introduce three recurring problems: off-device audio upload, flattened writing tone, and tools that break as soon as a room goes quiet.
+          </p>
+        </div>
+
+        <hr class="s2-rule" />
+
+        <div class="s2-cols">
+          <div>
+            <div class="s2-num">01</div>
+            <h3 class="s2-col-title">Off-device audio capture</h3>
+            <p class="s2-col-body">
+              Most voice tools read the active window and stream raw microphone audio to remote servers before returning text. Privacy depends on a retention policy instead of a technical boundary.
+            </p>
+            <div class="s2-stance">
+              <span class="s2-stance-label">Reed’s approach</span>
+              Recognition and cleanup run locally in Apple Silicon memory (<strong style="font-weight:600">0 B uploaded</strong> by default). Audio buffers clear right after cursor insertion.
+            </div>
+          </div>
+
+          <div>
+            <div class="s2-num">02</div>
+            <h3 class="s2-col-title">Flattened writing tone</h3>
+            <p class="s2-col-body">
+              Cloud rewriters smooth away personal phrasing, mixed Chinese-English code terms, and casual warmth. A quick Slack message or honest note comes back sounding like a generic template.
+            </p>
+            <div class="s2-stance">
+              <span class="s2-stance-label">Reed’s approach</span>
+              Remove fillers and mid-sentence restarts with visible strikethrough, explicit <strong style="font-weight:600">Verbatim / Natural / Concise</strong> modes, and instant <span class="kbd">⌘⇧Z</span> revert.
+            </div>
+          </div>
+
+          <div>
+            <div class="s2-num">03</div>
+            <h3 class="s2-col-title">Unusable in quiet spaces</h3>
+            <p class="s2-col-body">
+              Voice-only dictation stops working in open offices, cafes, commuter trains, and bedrooms at night. Writers lose the quick capture loop whenever speaking aloud feels awkward.
+            </p>
+            <div class="s2-stance">
+              <span class="s2-stance-label">Reed’s approach</span>
+              The <span class="kbd">⌥⇧Space</span> Silent Shorthand Bar and a local Wi-Fi Mobile PWA feed the same on-device cleanup model in quiet rooms and away from your desk.
+            </div>
+          </div>
+        </div>
+
+        <div class="s2-matrix">
+          <div class="s2-matrix-kicker">
+            <span>Product Trade-off Comparison</span>
+            <span>How Reed differs from common Mac dictation tools</span>
+          </div>
+          <table class="s2-matrix-table">
+            <thead>
+              <tr>
+                <th class="col-tool">Tool</th>
+                <th class="col-trigger">Trigger Model</th>
+                <th class="col-privacy">Privacy Boundary</th>
+                <th class="col-authorship">Edit Visibility &amp; Undo</th>
+                <th class="col-silent">Quiet-Space Support</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-tool">Wispr Flow</td>
+                <td>Hold hotkey (voice only)</td>
+                <td>Cloud ASR + active screen context</td>
+                <td>Silent cloud rewrite, no inline diff</td>
+                <td>None, requires speaking aloud</td>
+              </tr>
+              <tr>
+                <td class="col-tool">Typeless</td>
+                <td>Global voice hotkey</td>
+                <td>Cloud transcription &amp; LLM cleanup</td>
+                <td>Rewrites speech toward uniform prose</td>
+                <td>None, voice-only workflow</td>
+              </tr>
+              <tr>
+                <td class="col-tool">Superwhisper</td>
+                <td>Configurable toggle or hold key</td>
+                <td>Local Whisper option, cloud LLM modes</td>
+                <td>Custom prompt modes, no inline strikethrough</td>
+                <td>No shorthand bar or LAN mobile mic</td>
+              </tr>
+              <tr class="is-reed">
+                <td class="col-tool"><span class="dot-live"></span>Reed</td>
+                <td>Hold <span class="kbd">Right ⌥</span> + <span class="kbd">⌥⇧Space</span> + Phone WS</td>
+                <td>0 B cloud default (Dual Metal GPU)</td>
+                <td>Inline strikethrough + <span class="kbd">⌘⇧Z Original</span></td>
+                <td>Silent Shorthand Bar + LAN Mobile PWA</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="folio">
+          <span>Reed · Product &amp; Interaction Systems Case Study</span>
+          <span>02 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 3: ON-DEVICE ARCHITECTURE ==================== -->
+      <section class="slide" id="slide-3" data-slide="3">
+        <div class="s3-header">
+          <div>
+            <div class="eyebrow">02<span class="sep-slash">/</span>On-Device Architecture</div>
+            <h2 class="s3-h1">Private by architecture. Faster on local silicon.</h2>
+            <p class="s3-sub">
+              Local tools fail in practice when they lag behind cloud APIs. Running both speech recognition and cleanup in Apple Silicon unified memory keeps audio off the network and cuts end-to-end latency.
+            </p>
+          </div>
+          <div class="s3-hw-tag">
+            Measured on Apple M5 Pro · macOS 26<br />
+            Dual Metal GPU local pipeline
+          </div>
+        </div>
+
+        <div class="s3-main">
+          <div>
+            <div class="s3-diagram-wrap">
+              <div class="s3-diagram-kicker">
+                <span>Fig 01 · On-Device Signal &amp; Memory Boundary</span>
+                <span style="font-variant-numeric:tabular-nums;">Real Audio E2E: 616 ms (ZH) · 696 ms (EN) · 0 B Cloud</span>
+              </div>
+
+              <svg viewBox="0 0 916 238" width="916" height="238" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="On-device dual Metal GPU dictation pipeline">
+                <rect x="1" y="1" width="914" height="196" rx="8" fill="#FAF9F6" stroke="rgba(17,17,17,0.16)" stroke-width="1" stroke-dasharray="4 4" />
+                <text x="20" y="25" font-family="Inter, -apple-system, sans-serif" font-size="10.5" font-weight="500" letter-spacing="1.1" fill="#6E6A63">APPLE SILICON UNIFIED MEMORY · LOCAL TRUST BOUNDARY (0 BYTES OFF-DEVICE)</text>
+
+                <!-- Node 1: Capture -->
+                <rect x="20" y="46" width="184" height="128" rx="6" fill="#FFFFFF" stroke="rgba(17,17,17,0.16)" stroke-width="1" />
+                <circle cx="38" cy="67" r="4" fill="#E54832" />
+                <text x="50" y="71" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#111111">01 · Capture</text>
+                <text x="34" y="96" font-family="Inter, -apple-system, sans-serif" font-size="12" fill="#46443F">16 kHz mono PCM</text>
+                <text x="34" y="114" font-family="Inter, -apple-system, sans-serif" font-size="12" fill="#46443F">Right ⌥ / ⌥⇧Space</text>
+                <text x="34" y="132" font-family="Inter, -apple-system, sans-serif" font-size="12" fill="#46443F">or LAN Phone WS</text>
+                <text x="34" y="158" font-family="SF Mono, monospace" font-size="10.5" fill="#6E6A63">RAM-only buffer</text>
+
+                <!-- Arrow 1 -> 2 -->
+                <line x1="204" y1="110" x2="241" y2="110" stroke="#111111" stroke-width="1.25" />
+                <polyline points="235,105 242,110 235,115" fill="none" stroke="#111111" stroke-width="1.25" />
+
+                <!-- Node 2: Whisper ASR -->
+                <rect x="244" y="46" width="196" height="128" rx="6" fill="#FFFFFF" stroke="rgba(17,17,17,0.22)" stroke-width="1.15" />
+                <text x="258" y="71" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#111111">02 · Metal ASR</text>
+                <text x="258" y="96" font-family="SF Mono, monospace" font-size="11.5" fill="#111111">whisper.cpp</text>
+                <text x="258" y="114" font-family="Inter, -apple-system, sans-serif" font-size="12" fill="#46443F">Large-v3-Turbo Q5</text>
+                <text x="258" y="132" font-family="Inter, -apple-system, sans-serif" font-size="12" fill="#46443F">Dictionary bias</text>
+                <text x="258" y="158" font-family="Inter, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#111111">436–448 ms real audio</text>
+
+                <!-- Arrow 2 -> 3 -->
+                <line x1="440" y1="110" x2="477" y2="110" stroke="#111111" stroke-width="1.25" />
+                <polyline points="471,105 478,110 471,115" fill="none" stroke="#111111" stroke-width="1.25" />
+
+                <!-- Node 3: Local LLM -->
+                <rect x="480" y="46" width="196" height="128" rx="6" fill="#FFFFFF" stroke="rgba(17,17,17,0.22)" stroke-width="1.15" />
+                <text x="494" y="71" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#111111">03 · Metal Cleanup</text>
+                <text x="494" y="96" font-family="SF Mono, monospace" font-size="11.5" fill="#111111">Qwen2.5-3B-Instruct</text>
+                <text x="494" y="114" font-family="Inter, -apple-system, sans-serif" font-size="12" fill="#46443F">llama-server GPU</text>
+                <text x="494" y="132" font-family="Inter, -apple-system, sans-serif" font-size="12" fill="#46443F">Fidelity + self-edits</text>
+                <text x="494" y="158" font-family="Inter, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#E54832">180–248 ms real audio</text>
+
+                <!-- Arrow 3 -> 4 -->
+                <line x1="676" y1="110" x2="713" y2="110" stroke="#111111" stroke-width="1.25" />
+                <polyline points="707,105 714,110 707,115" fill="none" stroke="#111111" stroke-width="1.25" />
+
+                <!-- Node 4: Transient Inject -->
+                <rect x="716" y="46" width="180" height="128" rx="6" fill="#111111" />
+                <text x="730" y="71" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF">04 · Cursor Inject</text>
+                <text x="730" y="96" font-family="SF Mono, monospace" font-size="10.5" fill="rgba(255,255,255,0.82)">TransientType</text>
+                <text x="730" y="114" font-family="Inter, -apple-system, sans-serif" font-size="12" fill="rgba(255,255,255,0.78)">Restores clipboard</text>
+                <text x="730" y="132" font-family="Inter, -apple-system, sans-serif" font-size="12" fill="rgba(255,255,255,0.78)">⌘⇧Z Original ready</text>
+                <text x="730" y="158" font-family="Inter, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF">Audio discarded</text>
+
+                <line x1="20" y1="218" x2="896" y2="218" stroke="rgba(17,17,17,0.10)" stroke-width="1" />
+                <text x="20" y="234" font-family="Inter, -apple-system, sans-serif" font-size="11.5" fill="#6E6A63">Sensitive-field guard pauses capture in macOS password fields, payment forms, and private browser tabs.</text>
+                <text x="896" y="234" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="11.5" fill="#6E6A63">Optional BYOK: Keychain only</text>
+              </svg>
+            </div>
+
+            <div class="s3-notes">
+              <div>
+                <h3 class="s3-note-title">Lower latency than cloud round-trips</h3>
+                <p class="s3-note-body">
+                  A 2.5-second cloud round-trip breaks speaking rhythm, and network timeouts drop sentences mid-thought. Keeping Whisper Turbo and Qwen2.5-3B resident on Apple Silicon cuts real-audio end-to-end latency to <strong style="font-weight:600;color:#111111">616–696 ms</strong> with zero timeouts.
+                </p>
+              </div>
+              <div>
+                <h3 class="s3-note-title">Clipboard-preserving paste</h3>
+                <p class="s3-note-body">
+                  Desktop dictation apps often overwrite whatever link or snippet you copied last. Reed tags synthetic pastes with <span class="mono">org.nspasteboard.TransientType</span> and restores your prior clipboard items as soon as text lands.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="s3-desktop-crop">
+              <img src="./assets/web_hero.png" alt="Reed running live over macOS Mail with local floating dictation pill" />
+            </div>
+            <p class="s3-shot-cap"><strong>Fig 02 · Live macOS Capture.</strong> Dictating directly into Mail with the compact floating pill active at the bottom of the screen.</p>
+
+            <div class="s3-ledger">
+              <div class="s3-ledger-row">
+                <div class="s3-ledger-k">Network Egress</div>
+                <div class="s3-ledger-v"><strong>0 B by default.</strong> Works completely offline. Optional BYOK keys stay inside macOS Keychain.</div>
+              </div>
+              <div class="s3-ledger-row">
+                <div class="s3-ledger-k">Audio Lifecycle</div>
+                <div class="s3-ledger-v"><strong>Never written to disk.</strong> Captured live in RAM and discarded immediately after cursor insertion.</div>
+              </div>
+              <div class="s3-ledger-row">
+                <div class="s3-ledger-k">Mobile Bridge</div>
+                <div class="s3-ledger-v"><strong>Local Wi-Fi only.</strong> Zero-install HTTPS PWA streams over LAN WebSocket directly to your Mac cursor.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="folio">
+          <span>Reed · Product &amp; Interaction Systems Case Study</span>
+          <span>03 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 4: DESIGN SYSTEM & VISUAL LANGUAGE ==================== -->
+      <section class="slide" id="slide-4" data-slide="4">
+        <div class="eyebrow">03<span class="sep-slash">/</span>Design System &amp; Visual Language</div>
+        <h2 class="s4-h1">One consistent visual language across web, macOS, and mobile.</h2>
+
+        <div class="s4-grid">
+          <!-- Left: Design Specimen Sheet -->
+          <div>
+            <div class="s4-block">
+              <div class="s4-label">01 · Color Tokens</div>
+              <div class="s4-swatches">
+                <div>
+                  <div class="swatch-chip" style="background:#FFFFFF;"></div>
+                  <div class="swatch-hex">#FFFFFF</div>
+                  <div class="swatch-role">Canvas</div>
+                </div>
+                <div>
+                  <div class="swatch-chip" style="background:#F7F6F3;"></div>
+                  <div class="swatch-hex">#F7F6F3</div>
+                  <div class="swatch-role">Warm Stone</div>
+                </div>
+                <div>
+                  <div class="swatch-chip" style="background:#111111;border-color:#111111;"></div>
+                  <div class="swatch-hex">#111111</div>
+                  <div class="swatch-role">Primary Ink</div>
+                </div>
+                <div>
+                  <div class="swatch-chip" style="background:#E54832;border-color:#E54832;"></div>
+                  <div class="swatch-hex">#E54832</div>
+                  <div class="swatch-role">Live Recording</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="s4-block">
+              <div class="s4-label">02 · Mark &amp; Shared Controls</div>
+              <div class="s4-primitives">
+                <div class="s4-mark-row">
+                  <img src="./assets/app-icon.png" alt="Reed app icon" />
+                  <div class="s4-mark-text">
+                    <strong>Acoustic Waveform Mark</strong>
+                    Three vertical bars paired with a single red recording dot, inspired by audio meters and status LEDs.
+                  </div>
+                </div>
+
+                <div class="s4-seg-wrap">
+                  <div class="s4-seg" aria-label="Fidelity segmented control">
+                    <span>Verbatim</span>
+                    <span class="active">Natural</span>
+                    <span>Concise</span>
+                  </div>
+                  <div class="s4-seg-note">Shared fidelity switcher on web and Mac.</div>
+                </div>
+
+                <div class="s4-strike-specimen">
+                  <div class="s4-strike-k"><span class="dot-live"></span>What you said · inline strikethrough diff</div>
+                  Hey Sam, <span class="strike">uh,</span> quick update on <span class="strike">Tuesday, wait no,</span> Thursday’s walkthrough.
+                </div>
+              </div>
+            </div>
+
+            <div class="s4-block">
+              <div class="s4-label">03 · Typography &amp; Copy Rules</div>
+              <div class="s4-type-row">
+                <div class="s4-type-aa">Aa</div>
+                <div class="s4-type-desc">
+                  <strong style="color:#111111;font-weight:600;">Inter Variable</strong> with tight display tracking (<span class="mono">-0.035em</span>), tabular figures, and plain labels. Model filenames, ports, and debug counters stay off primary screens.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Real Website Evidence -->
+          <div class="s4-showcase">
+            <img class="shot-frame s4-web-hero" src="./assets/web_hero.png" alt="Reed website hero with macOS Mail dictation preview" />
+
+            <div class="s4-web-caption-top">
+              <div class="fig-label">Fig 01 · Landing Page</div>
+              <p class="fig-caption">
+                <strong>Product in context first.</strong> Opens directly onto a macOS Mail window with the floating recording pill active at the bottom edge.
+              </p>
+            </div>
+
+            <img class="shot-frame s4-web-features" src="./assets/web_features.png" alt="Reed website interactive strikethrough sandbox" />
+
+            <div class="s4-web-caption-bot">
+              <div class="fig-label">Fig 02 · Interactive Sandbox</div>
+              <p class="fig-caption">
+                <strong>Live edit preview on the web.</strong> Visitors switch between Verbatim, Natural, and Concise right on the page and watch struck-through fillers update in place.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="folio">
+          <span>Reed · Product &amp; Interaction Systems Case Study</span>
+          <span>04 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 5: INTERACTION ANATOMY ==================== -->
+      <section class="slide" id="slide-5" data-slide="5">
+        <div class="eyebrow">04<span class="sep-slash">/</span>Interaction Anatomy</div>
+        <h2 class="s5-h1">Four controls and the defaults they replace.</h2>
+        <p class="s5-sub">
+          A system input tool sits at your cursor for a few seconds at a time. Each control solves a specific hesitation in daily voice writing.
+        </p>
+
+        <div class="s5-grid">
+          <!-- Left: 3 Real UI Specimens -->
+          <div class="s5-visual-stack">
+            <div>
+              <div class="s5-pill-box">
+                <img src="./assets/mac_pill.png" alt="Reed macOS floating HUD pill states: Listening, Cleaning locally, Inserted with Command-Shift-Z Original" />
+              </div>
+              <div class="s5-specimen-cap">
+                <span><strong>Fig 01 · Floating Pill</strong> · Live capture, local cleanup, 2-second undo capsule</span>
+                <span class="mono">01 · 02</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="s5-crop-box">
+                <img src="./assets/web_features.png" alt="Inline strikethrough showing What you said vs What Reed types" />
+              </div>
+              <div class="s5-specimen-cap">
+                <span><strong>Fig 02 · Inline Strikethrough</strong> · Crossed-out fillers stay legible next to the final line</span>
+                <span class="mono">03</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="s5-shorthand-box">
+                <img src="./assets/mac_shorthand.png" alt="Reed Silent Shorthand Bar expanding terse Chinese notes in Slack Natural mode" />
+              </div>
+              <div class="s5-specimen-cap">
+                <span><strong>Fig 03 · Shorthand Bar</strong> · Quiet-room typed expansion via <span class="kbd">⌥⇧Space</span></span>
+                <span class="mono">04</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: 4 Controls & Plain Design Rationale -->
+          <div>
+            <div class="s5-ledger-head">
+              <div>Control &amp; Replaced Default</div>
+              <div>Design Rationale</div>
+            </div>
+
+            <div class="s5-anatomy-row">
+              <div>
+                <div class="s5-ctrl-num">01 · CAPTURE</div>
+                <div class="s5-ctrl-name">Hold <span class="kbd">Right ⌥</span></div>
+                <div class="s5-ctrl-vs"><span class="vs-tag">instead of</span> a toggle switch</div>
+              </div>
+              <div class="s5-ctrl-logic">
+                Holding a single key ties the microphone directly to physical finger pressure. When you lift your hand, recording stops immediately, so you never have to glance at the menu bar to check whether the mic is still open.
+              </div>
+            </div>
+
+            <div class="s5-anatomy-row">
+              <div>
+                <div class="s5-ctrl-num">02 · REVERT</div>
+                <div class="s5-ctrl-name"><span class="kbd">⌘⇧Z Original</span> on the 2-second pill</div>
+                <div class="s5-ctrl-vs"><span class="vs-tag">instead of</span> burying undo in History</div>
+              </div>
+              <div class="s5-ctrl-logic">
+                Placing the revert shortcut directly on the floating confirmation capsule lets you restore the untouched transcript right at the cursor while the sentence is still fresh.
+              </div>
+            </div>
+
+            <div class="s5-anatomy-row">
+              <div>
+                <div class="s5-ctrl-num">03 · DIFF VISIBILITY</div>
+                <div class="s5-ctrl-name">Inline Strikethrough</div>
+                <div class="s5-ctrl-vs"><span class="vs-tag">instead of</span> silent rewriting</div>
+              </div>
+              <div class="s5-ctrl-logic">
+                Crossing out removed fillers and false starts shows exactly what the model changed. Users can verify every edit at a glance and decide whether to keep it.
+              </div>
+            </div>
+
+            <div class="s5-anatomy-row">
+              <div>
+                <div class="s5-ctrl-num">04 · QUIET ROOMS</div>
+                <div class="s5-ctrl-name"><span class="kbd">⌥⇧Space</span> Shorthand Bar</div>
+                <div class="s5-ctrl-vs"><span class="vs-tag">instead of</span> forcing voice everywhere</div>
+              </div>
+              <div class="s5-ctrl-logic">
+                Open offices, trains, and late-night rooms make speaking aloud awkward. Typing a few compressed keywords into the same local model keeps the workflow usable when you need to stay quiet.
+              </div>
+            </div>
+
+            <p class="s5-footnote">
+              <strong>Extra shortcuts:</strong> Double-tap <span class="kbd">Right ⌥</span> to lock hands-free dictation, or select existing text and hold <span class="kbd">Right ⌥</span> to edit it in place.
+            </p>
+          </div>
+        </div>
+
+        <footer class="folio folio-tight">
+          <span>Reed · Product &amp; Interaction Systems Case Study</span>
+          <span>05 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 6: NATIVE MACOS CLIENT (2x2 GALLERY) ==================== -->
+      <section class="slide" id="slide-6" data-slide="6">
+        <div class="s6-header">
+          <div>
+            <div class="eyebrow">05<span class="sep-slash">/</span>Native macOS Client</div>
+            <h2 class="s6-h1">Four core views in a 3.7 MB Swift 6 app.</h2>
+          </div>
+          <div class="s6-spec">
+            <div class="s6-spec-main">
+              Pure Swift 6 (AppKit + SwiftUI) &nbsp;·&nbsp; <strong>3.7 MB</strong> binary &nbsp;·&nbsp; <strong>77–86 MB</strong> RSS
+            </div>
+            <div class="s6-spec-sub">0.0% idle CPU · stays resident across app switches without Electron overhead</div>
+          </div>
+        </div>
+
+        <div class="s6-grid-wrap">
+          <!-- Top Row: Home 55% + History 45% -->
+          <div class="s6-row-top">
+            <div>
+              <div class="s6-crop s6-crop-home">
+                <img src="./assets/mac_home.png" alt="Reed macOS Home screen with interactive strikethrough sandbox and Verbatim Natural Concise switcher" />
+              </div>
+              <p class="s6-cap">
+                <span class="cap-tag">Fig 01 · Home</span>
+                Opens with an interactive strikethrough sandbox and explicit <strong>Verbatim / Natural / Concise</strong> tiers so users pick exact edit distance for each app.
+              </p>
+            </div>
+
+            <div>
+              <div class="s6-crop s6-crop-history">
+                <img src="./assets/mac_history.png" alt="Reed macOS History screen showing expanded inline strikethrough and Add word to Dictionary button" />
+              </div>
+              <p class="s6-cap">
+                <span class="cap-tag">Fig 02 · History</span>
+                Expanding any row reveals struck-through originals alongside <strong>+ Add word to Dictionary</strong>, fixing misheard terms right where they occur.
+              </p>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Dictionary 50% + Settings 50% -->
+          <div class="s6-row-bot">
+            <div>
+              <div class="s6-crop s6-crop-dict">
+                <div class="s6-dict-pane">
+                  <img src="./assets/mac_dictionary.png" alt="Reed macOS Dictionary showing code symbols and organization names" />
+                </div>
+              </div>
+              <p class="s6-cap">
+                <span class="cap-tag">Fig 03 · Dictionary</span>
+                Feeds custom terms directly into local Whisper biasing so code symbols (<span class="mono">useAuthStore</span>, <span class="mono">CrashLoopBackOff</span>) and acronyms keep exact casing.
+              </p>
+            </div>
+
+            <div>
+              <div class="s6-crop s6-crop-settings">
+                <img src="./assets/mac_settings.png" alt="Reed macOS Settings showing Per-App Style, On-device only toggle, and collapsed Diagnostics" />
+              </div>
+              <p class="s6-cap">
+                <span class="cap-tag">Fig 04 · Settings</span>
+                Maps tone by app (<span class="mono">Cursor → Verbatim</span>, <span class="mono">Mail → Natural</span>), keeps <strong>On-device only</strong> on by default, and tucks model logs inside <strong>Diagnostics</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="folio folio-tight">
+          <span>Reed · Product &amp; Interaction Systems Case Study</span>
+          <span>06 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 7: MOBILE COMPANION PWA ==================== -->
+      <section class="slide" id="slide-7" data-slide="7">
+        <div class="s7-header">
+          <div>
+            <div class="eyebrow">06<span class="sep-slash">/</span>Mobile Companion PWA</div>
+            <h2 class="s7-h1">Your phone as a local wireless mic for your Mac.</h2>
+          </div>
+          <div class="s7-spec">
+            Zero-install LAN HTTPS PWA · 390×844 iPhone viewport<br />
+            Same Wi-Fi QR pairing · WebSocket sync to active Mac cursor
+          </div>
+        </div>
+
+        <div class="s7-grid">
+          <!-- Left: Mac Phone Pairing + Key Design Decisions -->
+          <div>
+            <img class="shot-frame s7-mac-phone" src="./assets/mac_phone.png" alt="Reed macOS Phone QR pairing screen over local Wi-Fi" />
+
+            <div class="s7-notes">
+              <div class="s7-note-item">
+                <strong>Local LAN HTTPS PWA.</strong> Scanning the QR code pairs phone and Mac over the same Wi-Fi network. There is no App Store install, no user account, and audio stays on the local network.
+              </div>
+              <div class="s7-note-item">
+                <strong>Single <span class="mono">Chat · Natural ▾</span> header pill.</strong> Combining mode and app context into one dropdown removes clutter from the top of the screen and leaves space for live speech.
+              </div>
+              <div class="s7-note-item">
+                <strong>Explicit <span class="mono">Send to Mac</span> confirmation.</strong> Dictating while pacing away from your desk can produce half-finished drafts. Desktop cursor insertion waits for a tap unless you switch on <strong style="font-weight:600">Auto</strong>.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: 4 Real Mobile PWA Screens -->
+          <div class="s7-phones">
+            <div class="s7-phone-col">
+              <div class="phone-bezel">
+                <img src="./assets/mobile_home.png" alt="Reed mobile capture home with Chat Natural pill and Type Hold to speak Auto dock" />
+              </div>
+              <div class="s7-phone-cap">
+                <div class="fig-label">01 · Capture</div>
+                <p class="fig-caption">Single <strong>Chat · Natural ▾</strong> selector at the top and a balanced <strong>Type / Hold to speak / Auto</strong> dock for eyes-free thumb reach.</p>
+              </div>
+            </div>
+
+            <div class="s7-phone-col">
+              <div class="phone-bezel">
+                <img src="./assets/mobile_result.png" alt="Reed mobile cleaned result with Clean Original toggle and Send to Mac button" />
+              </div>
+              <div class="s7-phone-cap">
+                <div class="fig-label">02 · Result &amp; Send</div>
+                <p class="fig-caption">Switch between <strong>Clean</strong> and <strong>Original</strong> above the text, then tap <strong>Send to Mac</strong> when you are ready to insert.</p>
+              </div>
+            </div>
+
+            <div class="s7-phone-col">
+              <div class="phone-bezel">
+                <img src="./assets/mobile_history.png" alt="Reed mobile shared local history" />
+              </div>
+              <div class="s7-phone-cap">
+                <div class="fig-label">03 · History</div>
+                <p class="fig-caption">Search recent transcripts from both Mac and phone over local Wi-Fi, with no cloud sync log.</p>
+              </div>
+            </div>
+
+            <div class="s7-phone-col">
+              <div class="phone-bezel">
+                <img src="./assets/mobile_dictionary.png" alt="Reed mobile dictionary" />
+              </div>
+              <div class="s7-phone-cap">
+                <div class="fig-label">04 · Dictionary</div>
+                <p class="fig-caption">Add a name or code identifier from your phone. Updates sync locally to bias Whisper on your Mac right away.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="folio folio-tight">
+          <span>Reed · Product &amp; Interaction Systems Case Study</span>
+          <span>07 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 8: DESIGN ITERATION (v0.1 -> v1.0) ==================== -->
+      <section class="slide" id="slide-8" data-slide="8">
+        <div class="s8-header">
+          <div>
+            <div class="eyebrow">07<span class="sep-slash">/</span>Design Iteration</div>
+            <h2 class="s8-h1">From v0.1 prototype to v1.0 release.</h2>
+          </div>
+          <div class="s8-verdict">
+            <strong>Early beta feedback:</strong> Desktop Home looked like a server monitor.<br />
+            Mobile stacked too many controls above the capture area.
+          </div>
+        </div>
+
+        <div class="s8-grid">
+          <!-- Left: Mac Home Before -> After -->
+          <div>
+            <div class="s8-zone-title">
+              <span>macOS Home · Removing Engineering Telemetry</span>
+              <span class="muted">Desktop simplification</span>
+            </div>
+
+            <div class="s8-mac-pair">
+              <div>
+                <div class="s8-state-tag">v0.1 · Early Prototype</div>
+                <img class="shot-frame-quiet s8-mac-shot before" src="./assets/r1_mac_home.png" alt="v0.1 Mac Home showing model filenames and telemetry cards" />
+              </div>
+              <div>
+                <div class="s8-state-tag final">v1.0 · Final Release</div>
+                <img class="shot-frame s8-mac-shot" src="./assets/mac_home.png" alt="v1.0 Mac Home with clean strikethrough sandbox" />
+              </div>
+            </div>
+
+            <div class="s8-cuts">
+              <div class="s8-cut-item">
+                <strong>Hid engine diagnostics</strong>
+                Early builds exposed <span class="mono">ggml-large-v3-turbo-q5_0.bin</span>, <span class="mono">6307 B</span>, <span class="mono">934 ms</span>, and <span class="mono">127.0.0.1:8780</span> on Home. Technical counters moved under Settings &gt; Diagnostics.
+              </div>
+              <div class="s8-cut-item">
+                <strong>Replaced status cards with a sandbox</strong>
+                Static permission panels gave new users no feel for how Reed edits speech. v1.0 opens with a live strikethrough example they can test right away.
+              </div>
+              <div class="s8-cut-item">
+                <strong>Cut repeated History buttons</strong>
+                v0.1 rendered five action buttons on every transcript row. v1.0 keeps rows clean and reveals originals and dictionary actions on click.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Mobile Capture Before -> After -->
+          <div>
+            <div class="s8-zone-title">
+              <span>Mobile Capture · Simplifying the Top Bar</span>
+              <span class="muted">390×844 viewport</span>
+            </div>
+
+            <div class="s8-mobile-stage">
+              <div>
+                <div class="s8-state-tag">v0.1 · Prototype</div>
+                <div class="phone-bezel before">
+                  <img src="./assets/r1_mobile_home.png" alt="v0.1 Mobile Home with crowded four-row header" />
+                </div>
+              </div>
+
+              <div>
+                <div class="s8-state-tag final">v1.0 · Release</div>
+                <div class="phone-bezel">
+                  <img src="./assets/mobile_home.png" alt="v1.0 Mobile Home with compact header and balanced bottom dock" />
+                </div>
+              </div>
+
+              <div class="s8-mobile-notes">
+                <div class="s8-mob-note">
+                  <strong>Cut a 4-row header stack</strong>
+                  v0.1 placed a status pill, navigation tabs, three fidelity pills, and five app-context chips above the capture box.
+                </div>
+                <div class="s8-mob-note">
+                  <strong>90 px compact top bar</strong>
+                  Mode and app context folded into a single <span class="mono">Chat · Natural ▾</span> bottom-sheet trigger, freeing the center of the screen.
+                </div>
+                <div class="s8-mob-note">
+                  <strong>Balanced thumb dock</strong>
+                  <strong style="font-weight:600;display:inline;font-size:inherit;margin:0;">Type</strong>, <strong style="font-weight:600;display:inline;font-size:inherit;margin:0;">Hold to speak</strong>, and <strong style="font-weight:600;display:inline;font-size:inherit;margin:0;">Auto</strong> now share matched weights and clear one-handed tap targets.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="folio folio-tight">
+          <span>Reed · Product &amp; Interaction Systems Case Study</span>
+          <span>08 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 9: SYSTEM EVALUATION & BENCHMARKS ==================== -->
+      <section class="slide" id="slide-9" data-slide="9">
+        <div class="s9-header">
+          <div>
+            <div class="eyebrow">08<span class="sep-slash">/</span>System Evaluation &amp; Bilingual Speech Benchmarks</div>
+            <h2 class="s9-h1">Measured local performance across 25 bilingual speech cases.</h2>
+          </div>
+          <div class="s9-meta">
+            Apple M5 Pro · macOS 26 · Local Metal GPU<br />
+            Whisper Large-v3-Turbo Q5 + Qwen2.5-3B-Instruct Q4
+          </div>
+        </div>
+
+        <!-- 4 Real Verified Metrics -->
+        <div class="s9-metrics">
+          <div class="s9-metric">
+            <div class="s9-m-label">Real-Audio End-to-End (M5 Pro)</div>
+            <div class="s9-m-val">616–696<span class="unit">ms</span></div>
+            <div class="s9-m-sub">
+              ZH: <strong>436 ms</strong> ASR + <strong>180 ms</strong> cleanup = <strong>616 ms</strong><br />
+              EN: <strong>448 ms</strong> ASR + <strong>248 ms</strong> cleanup = <strong>696 ms</strong> <span class="muted">(~3.6× faster than 2,483 ms cloud v0.1)</span>
+            </div>
+            <div class="s9-legend">
+              <span class="s9-legend-item"><span class="s9-swatch" style="background:#111111;"></span>Whisper Large-v3-Turbo ASR</span>
+              <span class="s9-legend-item"><span class="s9-swatch" style="background:#E54832;"></span>Qwen2.5-3B Local Cleanup</span>
+              <span class="s9-legend-item"><span class="s9-swatch" style="background:#C9C5BC;"></span>v0.1 Cloud API</span>
+            </div>
+            <div class="s9-bars">
+              <div class="s9-bar-row">
+                <span>v0.1 Cloud</span>
+                <div class="s9-bar-track"><div class="s9-bar-fill-old"></div></div>
+                <span style="text-align:right;">2,483 ms</span>
+              </div>
+              <div class="s9-bar-row" style="color:#111111;font-weight:500;">
+                <span>v1.0 ZH</span>
+                <div class="s9-bar-track"><div class="s9-bar-fill-zh"><div class="asr"></div><div class="llm"></div></div></div>
+                <span style="text-align:right;">616 ms</span>
+              </div>
+              <div class="s9-bar-row" style="color:#111111;font-weight:500;">
+                <span>v1.0 EN</span>
+                <div class="s9-bar-track"><div class="s9-bar-fill-en"><div class="asr"></div><div class="llm"></div></div></div>
+                <span style="text-align:right;">696 ms</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="s9-metric">
+            <div class="s9-m-label"><span class="dot-live"></span>Cloud Egress</div>
+            <div class="s9-m-val">0<span class="unit">B</span></div>
+            <div class="s9-m-sub">
+              Zero cloud uploads by default.<br />
+              <span class="muted">Audio stays in Apple Silicon unified memory and clears immediately after insertion.</span>
+            </div>
+          </div>
+
+          <div class="s9-metric">
+            <div class="s9-m-label">Bilingual Speech Suite</div>
+            <div class="s9-m-val">25<span class="unit">/ 25</span></div>
+            <div class="s9-m-sub">
+              All code, self-edit, and shorthand cases passed.<br />
+              <span class="muted">0 timeouts and 0 corrupted code symbols, down from 4 cloud timeouts in v0.1.</span>
+            </div>
+          </div>
+
+          <div class="s9-metric">
+            <div class="s9-m-label">Native macOS Footprint</div>
+            <div class="s9-m-val">3.7<span class="unit">MB</span></div>
+            <div class="s9-m-sub">
+              Swift 6 binary at <strong>77–86 MB RSS</strong> and <strong>0.0% idle CPU</strong>.<br />
+              <span class="muted">Compared with 800 MB to 6 GB Electron voice clients.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Real Benchmark Cases (zero overlap with Slides 5 & 6) -->
+        <div class="s9-ledger-wrap">
+          <div class="s9-ledger-head">
+            <div>Test Case &amp; Context</div>
+            <div>Raw Input (Spoken / Typed)</div>
+            <div>Local Metal Output</div>
+            <div style="text-align:right;">Local Cleanup</div>
+          </div>
+
+          <div class="s9-ledger-row">
+            <div>
+              <div class="s9-case-name">Bilingual CLI</div>
+              <div class="s9-case-ctx">Terminal · Code / Natural</div>
+            </div>
+            <div class="s9-case-in">
+              跑一下 kubectl get pods 减 n production 看下 crashloopbackoff 的日志，呃然后把 stack trace 贴到 Linear
+            </div>
+            <div class="s9-case-out">
+              跑一下 <span class="mono">kubectl get pods -n production</span> 看下 <span class="mono">CrashLoopBackOff</span> 的日志，然后把 stack trace 贴到 Linear
+            </div>
+            <div class="s9-case-check">
+              <strong>413 ms</strong>
+              0 B cloud
+            </div>
+          </div>
+
+          <div class="s9-ledger-row">
+            <div>
+              <div class="s9-case-name">Mid-Sentence Revision</div>
+              <div class="s9-case-ctx">Mail · Natural</div>
+            </div>
+            <div class="s9-case-in">
+              预算大概是五万，呃不对六万五，算了写成六万到八万之间吧，给客户留点谈判空间
+            </div>
+            <div class="s9-case-out">
+              预算六万到八万之间吧，给客户留点谈判空间
+            </div>
+            <div class="s9-case-check">
+              <strong>308 ms</strong>
+              0 B cloud
+            </div>
+          </div>
+
+          <div class="s9-ledger-row">
+            <div>
+              <div class="s9-case-name">Voice-to-Edit</div>
+              <div class="s9-case-ctx">Cursor · Selected Code</div>
+            </div>
+            <div class="s9-case-in">
+              <span class="mono">const timeout = 3000; // retry after 3 seconds</span><br />
+              Voice: “change timeout to 5000 and update the comment”
+            </div>
+            <div class="s9-case-out">
+              <span class="mono">const timeout = 5000; // retry after 5 seconds</span>
+            </div>
+            <div class="s9-case-check">
+              <strong>256 ms</strong>
+              0 B cloud
+            </div>
+          </div>
+
+          <div class="s9-ledger-row">
+            <div>
+              <div class="s9-case-name">Silent Shorthand</div>
+              <div class="s9-case-ctx">Mail · ⌥⇧Space</div>
+            </div>
+            <div class="s9-case-in">
+              <span class="mono">婉拒 猎头 目前团队很稳 半年后再聊 感谢</span>
+            </div>
+            <div class="s9-case-out">
+              感谢您的联系，目前团队很稳定，半年后再聊吧，感谢理解。
+            </div>
+            <div class="s9-case-check">
+              <strong>247 ms</strong>
+              0 B cloud
+            </div>
+          </div>
+
+          <div class="s9-ledger-row">
+            <div>
+              <div class="s9-case-name">Heavy Fillers</div>
+              <div class="s9-case-ctx">Slack · Natural</div>
+            </div>
+            <div class="s9-case-in">
+              Uh like I mean basically the onboarding flow is just kind of, you know, way too long right now, like people drop off at step two
+            </div>
+            <div class="s9-case-out">
+              The onboarding flow is just too long right now, people drop off at step two.
+            </div>
+            <div class="s9-case-check">
+              <strong>302 ms</strong>
+              0 B cloud
+            </div>
+          </div>
+        </div>
+
+        <footer class="folio">
+          <span>Reed · Product &amp; Interaction Systems Case Study</span>
+          <span>09 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 10: REFLECTION & SHIPPED SCOPE ==================== -->
+      <section class="slide" id="slide-10" data-slide="10">
+        <div class="s10-inner">
+          <div class="s10-top">
+            <span>09 &nbsp;/&nbsp; Reflection &amp; Shipped Scope</span>
+            <span>10 / 10</span>
+          </div>
+
+          <div class="s10-main">
+            <div>
+              <h2 class="s10-quote">
+                Good voice software gets out of the way.<br />
+                Fast local models make that restraint possible<span class="period">.</span>
+              </h2>
+              <p class="s10-essay">
+                Building Reed from the Metal GPU layer up through the Mac app and mobile PWA left me with two practical conclusions. First, local inference only sticks when it beats cloud speed. Once end-to-end cleanup dropped below 700 ms on Apple Silicon, keeping audio on the device stopped feeling like a compromise. Second, small interaction choices matter more than model size. Holding a key to speak, showing crossed-out edits, keeping undo at the cursor, and offering typed shorthand for quiet rooms made the tool fit ordinary work.
+              </p>
+            </div>
+
+            <div class="s10-index">
+              <div class="s10-index-title">Shipped Scope</div>
+
+              <div class="s10-row">
+                <div class="s10-row-num">01</div>
+                <div class="s10-row-body"><strong>Product Website</strong> Landing page and interactive strikethrough sandbox with live Verbatim, Natural, and Concise switching.</div>
+              </div>
+              <div class="s10-row">
+                <div class="s10-row-num">02</div>
+                <div class="s10-row-body"><strong>Native Swift 6 Mac App</strong> 3.7 MB binary, 77–86 MB RSS, floating HUD pill (<span class="mono">⌘⇧Z</span>), and Shorthand Bar (<span class="mono">⌥⇧Space</span>).</div>
+              </div>
+              <div class="s10-row">
+                <div class="s10-row-num">03</div>
+                <div class="s10-row-body"><strong>Mobile Companion PWA</strong> Zero-install LAN HTTPS wireless mic with QR pairing, thumb dock, and Mac cursor sync.</div>
+              </div>
+              <div class="s10-row">
+                <div class="s10-row-num">04</div>
+                <div class="s10-row-body"><strong>Local Metal GPU Pipeline</strong> Whisper Large-v3-Turbo Q5 + Qwen2.5-3B delivering 616–696 ms real-audio E2E at 0 B cloud egress.</div>
+              </div>
+              <div class="s10-row">
+                <div class="s10-row-num">05</div>
+                <div class="s10-row-body"><strong>Bilingual Speech Benchmark</strong> 25/25 pass across Chinese-English code, mid-sentence edits, voice-to-edit, and quiet shorthand.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="s10-bottom">
+            <div class="s10-signoff">
+              <img src="./assets/app-icon.png" alt="Reed app icon" />
+              <div>
+                <span class="s10-signoff-name">Reed</span>
+                <span class="s10-signoff-role">Solo Product Design &amp; Systems Engineering · 2026</span>
+              </div>
+            </div>
+            <div class="s10-foot-right">Apple Silicon · macOS 14+ · Local Metal GPU</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Interactive Presentation Navigation (hidden in ?slide=N and @media print) -->
+  <div class="deck-chrome" id="deck-chrome">
+    <nav class="deck-nav" aria-label="Slide navigation">
+      <button type="button" id="btn-prev" aria-label="Previous slide">←</button>
+      <span id="nav-counter">01 / 10</span>
+      <div class="deck-progress"><div class="deck-progress-fill" id="nav-fill"></div></div>
+      <button type="button" id="btn-next" aria-label="Next slide">→</button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var TOTAL = 10;
+      var root = document.documentElement;
+      var isSingle = root.classList.contains('single-mode');
+      var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+      var stage = document.getElementById('deck-stage');
+      var counter = document.getElementById('nav-counter');
+      var fill = document.getElementById('nav-fill');
+      var current = 1;
+
+      function pad(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function show(n) {
+        if (n < 1) n = 1;
+        if (n > TOTAL) n = TOTAL;
+        current = n;
+        for (var i = 0; i < slides.length; i++) {
+          slides[i].classList.toggle('is-active', i === current - 1);
+        }
+        if (counter) counter.textContent = pad(current) + ' / ' + pad(TOTAL);
+        if (fill) fill.style.width = (current / TOTAL * 100) + '%';
+        if (!isSingle && window.history && window.history.replaceState) {
+          try {
+            window.history.replaceState(null, '', '#' + current);
+          } catch (e) {}
+        }
+      }
+
+      function fitStage() {
+        if (isSingle || !stage) return;
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+        var padX = 32;
+        var padY = 64;
+        var scale = Math.min((vw - padX) / 1600, (vh - padY) / 900);
+        if (scale <= 0) scale = 0.2;
+        stage.style.transform = 'scale(' + scale.toFixed(5) + ')';
+      }
+
+      if (isSingle) {
+        var target = parseInt(root.getAttribute('data-single-slide'), 10) || 1;
+        show(target);
+        return;
+      }
+
+      var hashNum = parseInt((window.location.hash || '').replace('#', ''), 10);
+      show(hashNum >= 1 && hashNum <= TOTAL ? hashNum : 1);
+      fitStage();
+
+      window.addEventListener('resize', fitStage);
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          show(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          show(current - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          show(1);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          show(TOTAL);
+        }
+      });
+
+      var btnPrev = document.getElementById('btn-prev');
+      var btnNext = document.getElementById('btn-next');
+      if (btnPrev) btnPrev.addEventListener('click', function () { show(current - 1); });
+      if (btnNext) btnNext.addEventListener('click', function () { show(current + 1); });
+    })();
+  </script>
+</body>
+</html>

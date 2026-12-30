@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reed — On-device voice dictation for Mac</title>
+  <meta name="description" content="Speak naturally in any Mac app. Reed removes pauses and false starts on your device without rewriting your voice." />
+  <link rel="icon" type="image/png" href="assets/img/favicon.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="index.html" class="brand" aria-label="Reed home">
+        <img src="assets/img/app-icon.png" alt="" class="brand-icon" width="26" height="26" />
+        <span>Reed</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">How it works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="deck/">Case Study</a>
+      </nav>
+      <button type="button" class="nav-cta" data-open-download>
+        <svg width="13" height="15" viewBox="0 0 14 17" fill="currentColor" aria-hidden="true">
+          <path d="M11.66 8.95c-.02-1.92 1.57-2.85 1.64-2.9-.9-1.31-2.29-1.49-2.78-1.51-1.17-.12-2.3.69-2.9.69-.6 0-1.51-.67-2.49-.65-1.28.02-2.46.75-3.12 1.9-1.34 2.32-.34 5.75.95 7.63.64.92 1.39 1.95 2.39 1.91.96-.04 1.33-.62 2.49-.62 1.16 0 1.49.62 2.5.6 1.04-.02 1.7-.94 2.33-1.86.74-1.07 1.04-2.12 1.06-2.17-.02-.01-2.05-.79-2.07-3.12ZM9.74 3.2c.53-.64.89-1.53.79-2.42-.76.03-1.7.51-2.25 1.15-.49.57-.92 1.48-.8 2.35.85.07 1.73-.43 2.26-1.08Z"/>
+        </svg>
+        <span>Download</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Screen 1: Hero -->
+    <section class="hero-section" id="hero">
+      <div class="hero-header">
+        <h1 class="hero-title">Speak naturally.<br />Write like yourself.</h1>
+        <p class="hero-sub">On-device voice dictation for Mac. Strips out pauses and false starts without rewriting your words.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn-primary" data-open-download>
+            <svg width="14" height="16" viewBox="0 0 14 17" fill="currentColor" aria-hidden="true">
+              <path d="M11.66 8.95c-.02-1.92 1.57-2.85 1.64-2.9-.9-1.31-2.29-1.49-2.78-1.51-1.17-.12-2.3.69-2.9.69-.6 0-1.51-.67-2.49-.65-1.28.02-2.46.75-3.12 1.9-1.34 2.32-.34 5.75.95 7.63.64.92 1.39 1.95 2.39 1.91.96-.04 1.33-.62 2.49-.62 1.16 0 1.49.62 2.5.6 1.04-.02 1.7-.94 2.33-1.86.74-1.07 1.04-2.12 1.06-2.17-.02-.01-2.05-.79-2.07-3.12ZM9.74 3.2c.53-.64.89-1.53.79-2.42-.76.03-1.7.51-2.25 1.15-.49.57-.92 1.48-.8 2.35.85.07 1.73-.43 2.26-1.08Z"/>
+            </svg>
+            <span>Download for macOS</span>
+          </button>
+          <a href="#features" class="btn-secondary">
+            <span class="rec-dot"></span>
+            <span>Try it live</span>
+          </a>
+        </div>
+        <p class="hero-meta">macOS 14+ &middot; Apple Silicon &middot; Free to start</p>
+      </div>
+
+      <div class="hero-stage" aria-label="Reed dictating inside Apple Mail on macOS">
+        <div class="mac-menubar" aria-hidden="true">
+          <div class="mac-menubar-left">
+            <svg width="11" height="13" viewBox="0 0 14 17" fill="currentColor">
+              <path d="M11.66 8.95c-.02-1.92 1.57-2.85 1.64-2.9-.9-1.31-2.29-1.49-2.78-1.51-1.17-.12-2.3.69-2.9.69-.6 0-1.51-.67-2.49-.65-1.28.02-2.46.75-3.12 1.9-1.34 2.32-.34 5.75.95 7.63.64.92 1.39 1.95 2.39 1.91.96-.04 1.33-.62 2.49-.62 1.16 0 1.49.62 2.5.6 1.04-.02 1.7-.94 2.33-1.86.74-1.07 1.04-2.12 1.06-2.17-.02-.01-2.05-.79-2.07-3.12ZM9.74 3.2c.53-.64.89-1.53.79-2.42-.76.03-1.7.51-2.25 1.15-.49.57-.92 1.48-.8 2.35.85.07 1.73-.43 2.26-1.08Z"/>
+            </svg>
+            <span class="app-name">Mail</span>
+            <span>File</span>
+            <span>Edit</span>
+            <span>View</span>
+            <span>Mailbox</span>
+            <span>Message</span>
+            <span>Format</span>
+          </div>
+          <div class="mac-menubar-right">
+            <span class="mac-menubar-reed">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                <rect x="2.5" y="5" width="2.4" height="6" rx="1.2" fill="currentColor"/>
+                <rect x="6.8" y="2.5" width="2.4" height="11" rx="1.2" fill="currentColor"/>
+                <rect x="11.1" y="6" width="2.4" height="4.5" rx="1.2" fill="currentColor"/>
+                <circle cx="13.5" cy="3" r="1.5" fill="#E54832"/>
+              </svg>
+            </span>
+            <svg width="14" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M1.5 4.2a9.8 9.8 0 0 1 13 0M4.2 7a6 6 0 0 1 7.6 0M6.8 9.6a2.1 2.1 0 0 1 2.4 0"/>
+            </svg>
+            <svg width="20" height="11" viewBox="0 0 22 12" fill="none">
+              <rect x="0.75" y="1.25" width="18" height="9.5" rx="2.2" stroke="currentColor" stroke-width="1.2"/>
+              <rect x="2.4" y="2.9" width="13.2" height="6.2" rx="1" fill="currentColor"/>
+              <path d="M20.2 4.3v3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            <span>Tue 9:41 AM</span>
+          </div>
+        </div>
+
+        <div class="mac-window">
+          <div class="mac-titlebar">
+            <div class="mac-lights" aria-hidden="true">
+              <span class="mac-light red"></span>
+              <span class="mac-light yellow"></span>
+              <span class="mac-light green"></span>
+            </div>
+            <span class="mac-toolbar-title">New Message</span>
+            <div class="mac-toolbar-icons" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.5 2.5L9.2 10.8M17.5 2.5l-5.3 15-3-6.7-6.7-3 15-5.3Z"/>
+              </svg>
+              <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 6.8l-6.4 6.4a2.2 2.2 0 1 1-3.1-3.1l7.1-7.1a3.6 3.6 0 0 1 5.1 5.1l-7.2 7.2a5 5 0 0 1-7.1-7.1l6.4-6.4"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="mail-fields">
+            <div class="mail-field-row">
+              <span class="mail-label">To:</span>
+              <span class="mail-chip">Maya Lin</span>
+            </div>
+            <div class="mail-field-row">
+              <span class="mail-label">Subject:</span>
+              <span class="mail-subject">Thursday studio walkthrough</span>
+            </div>
+          </div>
+
+          <div class="mail-body" id="heroMailBody">
+            <p>Hi Maya,</p>
+            <p>Just walked through the latest floor plan with Daniel. Let's keep the north wall open so morning light reaches the reading table, and move the acoustic panels behind the desk instead.</p>
+            <p>Does Thursday at 2:30 still work to review the wood samples?<span class="mac-caret"></span></p>
+          </div>
+        </div>
+
+        <button type="button" class="reed-hud" id="heroHudBtn" aria-label="Replay live dictation demo in Mail">
+          <span class="hud-status">
+            <span class="rec-dot pulsing" id="heroHudDot"></span>
+            <span id="heroHudLabel">Listening &middot; Mail</span>
+          </span>
+          <span class="hud-wave" id="heroHudWave" aria-hidden="true">
+            <span style="--h:5px"></span>
+            <span style="--h:11px"></span>
+            <span style="--h:16px"></span>
+            <span style="--h:9px"></span>
+            <span style="--h:14px"></span>
+            <span style="--h:18px"></span>
+            <span style="--h:12px"></span>
+            <span style="--h:7px"></span>
+            <span style="--h:15px"></span>
+            <span style="--h:10px"></span>
+            <span style="--h:6px"></span>
+          </span>
+          <span class="hud-key">Fn</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 2: Features & Interactive Dictation -->
+    <section class="features-section" id="features">
+      <div class="section-header-center">
+        <h2 class="section-title">Cleans up the ums. Keeps your voice.</h2>
+        <p class="section-sub">False starts, pauses, and mid-sentence edits disappear automatically — without rewriting your message into stiff corporate prose.</p>
+      </div>
+
+      <div class="features-stage">
+        <div class="studio-window">
+          <div class="studio-topbar">
+            <div class="studio-topbar-left">
+              <div class="mac-lights" aria-hidden="true">
+                <span class="mac-light red"></span>
+                <span class="mac-light yellow"></span>
+                <span class="mac-light green"></span>
+              </div>
+              <div class="app-tabs" role="tablist" aria-label="Example app contexts">
+                <button type="button" class="app-tab active" role="tab" aria-selected="true" data-scenario="slack">Slack</button>
+                <button type="button" class="app-tab" role="tab" aria-selected="false" data-scenario="mail">Mail</button>
+                <button type="button" class="app-tab" role="tab" aria-selected="false" data-scenario="linear">Linear</button>
+              </div>
+            </div>
+
+            <div class="tone-segmented" role="group" aria-label="Cleanup level">
+              <button type="button" class="tone-btn" data-tone="verbatim">Verbatim</button>
+              <button type="button" class="tone-btn active" data-tone="natural">Natural</button>
+              <button type="button" class="tone-btn" data-tone="concise">Concise</button>
+            </div>
+          </div>
+
+          <div class="spoken-pane">
+            <div class="pane-meta">
+              <span class="pane-label">
+                <span class="rec-dot" id="studioRecDot"></span>
+                <span>What you said</span>
+              </span>
+              <div class="audio-controls">
+                <button type="button" class="play-btn" id="studioPlayBtn">
+                  <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true" id="playIconSvg">
+                    <path d="M2.5 1.8l8 4.2-8 4.2V1.8Z"/>
+                  </svg>
+                  <span id="studioPlayText">Replay</span>
+                </button>
+                <div class="scrubber-track" aria-hidden="true">
+                  <div class="scrubber-fill" id="studioScrubFill"></div>
+                </div>
+                <span class="scrubber-time" id="studioTime">0:07</span>
+              </div>
+            </div>
+            <p class="spoken-text" id="studioSpokenText">
+              Hey Sam, <span class="spoken-cut">uh,</span> quick update on <span class="spoken-cut">the billing flow—actually wait, make that</span> the checkout page. I pushed the fix for the Safari scroll bug, <span class="spoken-cut">and yeah,</span> we can ship it tomorrow morning once Hannah signs off.
+            </p>
+          </div>
+
+          <div class="output-pane">
+            <div>
+              <div class="pane-meta">
+                <span class="pane-label">
+                  <span>What Reed types</span>
+                  <span class="pane-context" id="studioContextLabel">in #design-eng</span>
+                </span>
+                <div class="output-actions">
+                  <button type="button" class="subtle-action" id="studioMicBtn">
+                    <span class="rec-dot"></span>
+                    <span id="studioMicLabel">Try your mic</span>
+                  </button>
+                  <button type="button" class="subtle-action" id="studioCopyBtn">Copy</button>
+                </div>
+              </div>
+              <p class="output-text" id="studioOutputText">Hey Sam, quick update on the checkout page. I pushed the fix for the Safari scroll bug — we can ship it tomorrow morning once Hannah signs off.</p>
+            </div>
+
+            <div class="live-mic-composer" id="liveMicComposer">
+              <input type="text" class="live-mic-input" id="liveMicInput" placeholder="Speak into your mic, or type messy speech (e.g. 'um let us meet Tuesday wait no Thursday at 3')..." aria-label="Test live speech cleanup" />
+              <button type="button" class="subtle-action" id="liveMicReset">Back to examples</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="apps-strip">
+        <span class="apps-strip-label">Works anywhere you type on Mac</span>
+        <div class="apps-list">
+          <span class="app-item">
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="M3 5l7 5.5L17 5"/></svg>
+            Mail
+          </span>
+          <span class="app-item">
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7.5 3.5v13M12.5 3.5v13M3.5 7.5h13M3.5 12.5h13"/></svg>
+            Slack
+          </span>
+          <span class="app-item">
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="M5.5 13.5L13.5 5.5M7 15l8-8"/></svg>
+            Linear
+          </span>
+          <span class="app-item">
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3.5" y="3" width="13" height="14" rx="2"/><path d="M7 7.5h6M7 10.5h6M7 13.5h3.5"/></svg>
+            Notion
+          </span>
+          <span class="app-item">
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6.5L3.5 10 7 13.5M13 6.5L16.5 10 13 13.5M11 4.5l-2 11"/></svg>
+            Cursor
+          </span>
+          <span class="app-item">
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h7A2.5 2.5 0 0 1 16 5.5v6A2.5 2.5 0 0 1 13.5 14H8l-3.5 3v-3A2.5 2.5 0 0 1 4 11.5v-6Z"/></svg>
+            Messages
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 3: Privacy & Local Architecture -->
+    <section class="privacy-section" id="privacy">
+      <div class="privacy-grid">
+        <div class="privacy-copy">
+          <h2 class="section-title">Private by architecture.<br />Not by policy.</h2>
+          <p class="privacy-intro">Speech recognition and cleanup run directly on Apple Silicon. Your voice never leaves your Mac.</p>
+
+          <ul class="privacy-list">
+            <li class="privacy-item">
+              <span class="privacy-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="5" width="10" height="10" rx="2"/>
+                  <path d="M8 2v3M12 2v3M8 15v3M12 15v3M2 8h3M2 12h3M15 8h3M15 12h3"/>
+                </svg>
+              </span>
+              <div>
+                <h3>100% on-device</h3>
+                <p>Works on flights and spotty Wi-Fi. No account required to start dictating.</p>
+              </div>
+            </li>
+
+            <li class="privacy-item">
+              <span class="privacy-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 10h2l2-5 3 10 2.5-7 1.5 2h3"/>
+                </svg>
+              </span>
+              <div>
+                <h3>Audio is never saved</h3>
+                <p>Voice is processed live in memory and cleared the instant your words land.</p>
+              </div>
+            </li>
+
+            <li class="privacy-item">
+              <span class="privacy-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="9" width="12" height="8" rx="2"/>
+                  <path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>
+                </svg>
+              </span>
+              <div>
+                <h3>Skips sensitive fields</h3>
+                <p>Automatically pauses in password inputs, payment forms, and private browser tabs.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="privacy-visual">
+          <img src="assets/img/privacy-object.jpg" alt="Minimal anodized aluminum acoustic unit representing on-device voice processing" width="1152" height="864" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA -->
+    <section class="closing-section">
+      <div class="closing-inner">
+        <img src="assets/img/app-icon.png" alt="" class="closing-icon" width="64" height="64" />
+        <h2 class="closing-title">Built for quiet focus.</h2>
+        <p class="closing-sub">Free to start on macOS. Hold one key, speak normally, and get back to work.</p>
+        <button type="button" class="btn-primary" data-open-download>
+          <svg width="14" height="16" viewBox="0 0 14 17" fill="currentColor" aria-hidden="true">
+            <path d="M11.66 8.95c-.02-1.92 1.57-2.85 1.64-2.9-.9-1.31-2.29-1.49-2.78-1.51-1.17-.12-2.3.69-2.9.69-.6 0-1.51-.67-2.49-.65-1.28.02-2.46.75-3.12 1.9-1.34 2.32-.34 5.75.95 7.63.64.92 1.39 1.95 2.39 1.91.96-.04 1.33-.62 2.49-.62 1.16 0 1.49.62 2.5.6 1.04-.02 1.7-.94 2.33-1.86.74-1.07 1.04-2.12 1.06-2.17-.02-.01-2.05-.79-2.07-3.12ZM9.74 3.2c.53-.64.89-1.53.79-2.42-.76.03-1.7.51-2.25 1.15-.49.57-.92 1.48-.8 2.35.85.07 1.73-.43 2.26-1.08Z"/>
+          </svg>
+          <span>Download for macOS</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>&copy; 2026 Reed Software Inc.</span>
+      <div class="footer-links">
+        <a href="#features">How it works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:hello@reed.app">hello@reed.app</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Download Modal -->
+  <div class="modal-backdrop" id="downloadModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close download dialog">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M4 4l8 8M12 4l-8 8"/>
+        </svg>
+      </button>
+      <img src="assets/img/app-icon.png" alt="" class="modal-icon" width="60" height="60" />
+      <h3 class="modal-title" id="modalTitle">Download Reed for Mac</h3>
+      <p class="modal-sub" id="modalSub">Version 1.4.2 &middot; Apple Silicon native (M1–M4). Runs completely offline with zero account required.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="modalConfirmDownload">Download Reed-1.4.2.dmg (42 MB)</button>
+        <button type="button" class="btn-secondary" id="modalTryDemo">Try the browser demo first</button>
+      </div>
+      <p class="modal-meta" id="modalMeta">Requires macOS 14 Sonoma or later &middot; Signed &amp; notarized by Apple</p>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
